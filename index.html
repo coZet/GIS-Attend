@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QR Code Attendance System</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="logo.png" type="image/x-icon">
+</head>
+<body>
+
+<h1>QR Code Attendance System</h1>
+<p class="subtitle">Generate, scan, and track attendance with the weekly timetable</p>
+
+<!-- Live last-scan indicator -->
+<div id="lastScan" class="last-scan">No scan yet</div>
+
+<!-- Tab bar -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="scan">Scan</button>
+  <button class="tab" data-tab="attendance">Attendance</button>
+  <button class="tab" data-tab="generate">Generate</button>
+</nav>
+
+<main class="tab-panels">
+
+  <!-- SCAN -->
+  <section class="panel active" id="panel-scan">
+    <div class="scan-row">
+      <div class="box scan-col">
+        <h2>Scan QR Code</h2>
+        <div id="modeToggle" class="mode-toggle">
+          <button type="button" id="modeInBtn" class="mode-btn active">IN</button>
+          <button type="button" id="modeOutBtn" class="mode-btn out">OUT</button>
+        </div>
+        <label>Camera: <select id="cameraSelect"></select></label><br>
+        <button id="startBtn">Start Camera</button>
+        <button id="stopBtn" disabled>Stop</button>
+        <div>
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="canvas" style="display:none;"></canvas>
+        </div>
+        <div>
+          <input id="fileInput" type="file" accept="image/*">
+        </div>
+        <div id="result" class="scan-result">No QR scanned yet</div>
+      </div>
+      <div class="box scan-col">
+        <h2>Timetable</h2>
+        <div id="timetable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section class="panel" id="panel-attendance">
+    <div class="box">
+      <div class="box-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>Attendance List</h2><button id="downloadBtn">Download Attendance Excel</button>
+      </div>
+      <div class="table-scroll">
+        <table id="attendanceTable">
+          <thead>
+            <tr>
+              <th>LRN</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENERATE -->
+  <section class="panel" id="panel-generate">
+    <div class="box">
+      <h2>Generate QR Code</h2>
+      <label for="fullName">Enter Full Name: (Ex. Juan A. Dela Cruz)</label><br>
+      <input id="fullName" type="text" placeholder="Enter Full Name" /><br>
+      <label for="studLRN">Enter Student LRN:</label><br>
+      <input id="studLRN" type="text" placeholder="Enter Student LRN" />
+      <div id="qrcode" style="margin-top:10px;"></div>
+      <button id="generateBtn">Generate</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/qrcode.js"></script>
+<script src="js/jsQR.js"></script>
+<script src="js/timetable.js"></script>
+<script src="js/script.js"></script>
+<script src="js/xlsx.full.min.js"></script>
+<script>
+  // Tab switching
+  (function () {
+    var tabs = document.querySelectorAll(".tab");
+    var panels = document.querySelectorAll(".panel");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var target = tab.getAttribute("data-tab");
+        tabs.forEach(function (t) { t.classList.toggle("active", t === tab); });
+        panels.forEach(function (p) {
+          p.classList.toggle("active", p.id === "panel-" + target);
+        });
+      });
+    });
+  })();
+
+  // Timetable render
+  (function () {
+    var days = timetable.days;
+    var data = timetable.teachers;
+    var container = document.getElementById("timetable");
+    var table = document.createElement("table");
+    var thead = document.createElement("thead");
+    var htr = document.createElement("tr");
+    ["Tr-Name"].concat(days).forEach(function (h) {
+      var th = document.createElement("th");
+      th.textContent = h;
+      htr.appendChild(th);
+    });
+    thead.appendChild(htr);
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    data.forEach(function (row, i) {
+      var tr = document.createElement("tr");
+      var tdName = document.createElement("td");
+      tdName.textContent = (i + 1) + ". " + row.name;
+      tr.appendChild(tdName);
+      days.forEach(function (day) {
+        var td = document.createElement("td");
+        var val = row[day] || "";
+        td.textContent = val || "-";
+        if (val) td.className = "filled";
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "gis-attend",
+  "version": "1.0.0",
+  "description": "QR Code Attendance System with timetable",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
